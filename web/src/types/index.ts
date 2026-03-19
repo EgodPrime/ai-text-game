@@ -1,8 +1,6 @@
 // 数据模型，参考 frontend/src/types/index.ts
 import { ObjectId } from "mongodb";
 
-
-
 export interface Choice {
   name: string;
   description: string;
@@ -34,16 +32,18 @@ export interface User extends MongoObject {
 
 export interface Session extends MongoObject {
   user_uk: string;
+  name?: string;
   background?: string;
   history: HistoryItem[];
+  history_summary?: string;
 }
 
 export interface LoginRequest {
-    username: string;
-    password: string;
+  username: string;
+  password: string;
 }
 
 export interface ChoiceRequest {
-    scenario_description: string;
-    choice: Choice;
+  scenario_description: string;
+  choice: Choice;
 }

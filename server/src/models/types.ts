@@ -1,8 +1,6 @@
 // 数据模型，参考 frontend/src/types/index.ts
 import { ObjectId } from "mongodb";
 
-
-
 export interface Choice {
   name: string;
   description: string;
@@ -19,7 +17,10 @@ export interface HistoryItem {
   created_at: string;
 }
 
-export function newHistoryItem(description: string, choice: Choice): HistoryItem {
+export function newHistoryItem(
+  description: string,
+  choice: Choice,
+): HistoryItem {
   return {
     description,
     choice,
@@ -51,20 +52,24 @@ export function newUser(username: string, password_hash: string): User {
 
 export interface Session extends MongoObject {
   user_uk: string;
+  name?: string;
   background?: string;
   history: HistoryItem[];
+  history_summary?: string;
 }
 
-export function newSession(user_uk: string): Session {
+export function newSession(user_uk: string, name?: string): Session {
   return {
     unique_key: crypto.randomUUID(),
     created_at: new Date().toISOString(),
     user_uk,
+    name,
     history: [],
+    history_summary: undefined,
   };
 }
 
-export function dumpSession(session: Session): string {
+export function dumpSessionHistory(session: Session): string {
   let text = `游戏背景: ${session.background}\n\n`;
   session.history.forEach((item, index) => {
     text += `场景 ${index + 1}:\n`;
@@ -75,11 +80,11 @@ export function dumpSession(session: Session): string {
 }
 
 export interface LoginRequest {
-    username: string;
-    password: string;
+  username: string;
+  password: string;
 }
 
 export interface ChoiceRequest {
-    scenario_description: string;
-    choice: Choice;
+  scenario_description: string;
+  choice: Choice;
 }

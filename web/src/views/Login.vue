@@ -1,85 +1,178 @@
-// 数据模型，参考 frontend/src/types/index.ts
-import { ObjectId } from "mongodb";
+<template>
+  <div class="login-container">
+    <a-card class="login-card" :bordered="false">
+      <template #title>
+        <h2 class="login-title">用户登录</h2>
+      </template>
 
+      <a-form
+        name="login_form"
+        :model="formState"
+        @finish="handleLogin"
+        layout="vertical"
+      >
+        <!-- 用户名 -->
+        <a-form-item
+          label="用户名"
+          name="username"
+          rules="[required: { message: '请输入用户名' }]"
+        >
+          <a-input
+            v-model:value="formState.username"
+            placeholder="请输入用户名"
+            size="large"
+          >
+            <template #prefix>
+              <user-outlined class="input-icon" />
+            </template>
+          </a-input>
+        </a-form-item>
 
+        <!-- 密码 -->
+        <a-form-item
+          label="密码"
+          name="password"
+          rules="[required: { message: '请输入密码' }]"
+        >
+          <a-input-password
+            v-model:value="formState.password"
+            placeholder="请输入密码"
+            size="large"
+          >
+            <template #prefix>
+              <lock-outlined class="input-icon" />
+            </template>
+          </a-input-password>
+        </a-form-item>
 
-export interface Choice {
-  name: string;
-  description: string;
+        <!-- 按钮组 -->
+        <a-form-item>
+          <div class="btn-group">
+            <a-button
+              type="primary"
+              html-type="submit"
+              :loading="loading"
+              block
+              size="large"
+            >
+              登 录
+            </a-button>
+            <a-button
+              @click="handleRegister"
+              block
+              size="large"
+              style="margin-top: 10px"
+            >
+              注 册
+            </a-button>
+          </div>
+        </a-form-item>
+      </a-form>
+    </a-card>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, reactive } from "vue";
+import { login, register } from "@/api/index.js";
+import { useRouter } from "vue-router";
+import { message } from "ant-design-vue";
+import { UserOutlined, LockOutlined } from "@ant-design/icons-vue";
+
+// 路由和状态
+const router = useRouter();
+const loading = ref(false);
+
+// 表单状态对象
+const formState = reactive({
+  username: "",
+  password: "",
+});
+
+// 登录处理
+async function handleLogin() {
+  if (!formState.username || !formState.password) {
+    message.warning("请填写完整信息");
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const res = await login(formState.username, formState.password);
+    console.log("登录成功，返回数据：", res);
+    localStorage.setItem("token", res.token);
+    localStorage.setItem("username", formState.username);
+    message.success("登录成功，正在跳转...");
+    // 如果有历史记录则返回上一页，否则跳转到首页
+    if (window.history.length > 1) {
+      router.go(-1);
+    } else {
+      router.push("/");
+    }
+  } catch (e) {
+    message.error("登录失败，请检查账号密码");
+  } finally {
+    loading.value = false;
+  }
 }
 
-export interface Scenario {
-  description: string;
-  choice_list: Choice[];
+// 注册处理
+async function handleRegister() {
+  if (!formState.username || !formState.password) {
+    message.warning("请先填写用户名和密码");
+    return;
+  }
+
+  try {
+    const res = await register(formState.username, formState.password);
+    message.success("注册成功，请登录");
+  } catch (e) {
+    message.error("注册失败，用户名可能已存在");
+  }
+}
+</script>
+
+<style scoped>
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh; /* 占满全屏高度 */
+  background-color: #f0f2f5; /* 浅灰背景 */
 }
 
-export interface HistoryItem {
-  description: string;
-  choice: Choice;
-  created_at: string;
+.login-card {
+  width: 400px;
+  max-width: 90%; /* 移动端适配 */
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* 柔和阴影 */
 }
 
-export function newHistoryItem(description: string, choice: Choice): HistoryItem {
-  return {
-    description,
-    choice,
-    created_at: new Date().toISOString(),
-  };
+.login-title {
+  text-align: center;
+  margin: 0 0 20px 0;
+  font-weight: 600;
+  color: #333;
 }
 
-export interface MongoObject {
-  _id?: ObjectId;
-  // 基于uuid4自动生成的唯一标识符
-  unique_key: string;
-  created_at: string;
+.input-icon {
+  color: rgba(0, 0, 0, 0.25);
 }
 
-export interface User extends MongoObject {
-  username: string;
-  password_hash: string;
-  last_login_at?: string;
+/* 简单的动画效果 */
+.login-card {
+  animation: fadeIn 0.5s ease-in-out;
 }
 
-export function newUser(username: string, password_hash: string): User {
-  return {
-    unique_key: crypto.randomUUID(),
-    created_at: new Date().toISOString(),
-    username,
-    password_hash,
-  };
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-
-export interface Session extends MongoObject {
-  user_uk: string;
-  background?: string;
-  history: HistoryItem[];
-}
-
-export function newSession(user_uk: string): Session {
-  return {
-    unique_key: crypto.randomUUID(),
-    created_at: new Date().toISOString(),
-    user_uk,
-    history: [],
-  };
-}
-
-export function dumpSession(session: Session): string {
-  let text = `游戏背景: ${session.background}\n\n`;
-  session.history.forEach((item, index) => {
-    text += `场景 ${index + 1}:\n`;
-    text += `${item.description}\n`;
-    text += `玩家选择: ${item.choice.name} - ${item.choice.description}\n\n`;
-  });
-  return text;
-}
-
-export interface LoginRequest {
-    username: string;
-    password: string;
-}
-
-export interface ChoiceRequest {
-    scenario_description: string;
-    choice: Choice;
-}
+</style>

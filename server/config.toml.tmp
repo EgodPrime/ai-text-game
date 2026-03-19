@@ -1,0 +1,9 @@
+[llm]
+base_url = "your_llm_api_url/v1"
+model = "your_model_name"
+api_key = "your_api_key"
+
+[mongo]
+host = "your_mongodb_host"
+port = your_mongodb_port
+db_name = "your_mongodb_database_name"

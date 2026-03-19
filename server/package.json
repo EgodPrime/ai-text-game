@@ -1,0 +1,26 @@
+{
+  "name": "ai-text-game-server",
+  "version": "1.0.0",
+  "description": "Backend for ai-text-game using TypeScript and Express",
+  "main": "dist/app.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/app.js",
+    "dev": "ts-node src/app.ts"
+  },
+  "dependencies": {
+    "@iarna/toml": "^2.2.5",
+    "@types/jsonwebtoken": "^9.0.10",
+    "bcrypt-ts": "^8.0.1",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.1.0",
+    "openai": "^6.32.0",
+    "tsconfig-paths": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "ts-node": "^10.0.0",
+    "typescript": "^5.0.0"
+  }
+}
